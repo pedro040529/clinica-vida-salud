@@ -22,6 +22,9 @@ services:
       DATABASE_URL: postgres://postgres:postgres@db:5432/vidasalud
       JWT_SECRET: ${JWT_SECRET:-cambia-este-secreto}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-cambia-este-otro-secreto}
+      SEED_DEMO: ${SEED_DEMO:-true}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       CORS_ORIGIN: http://localhost:8080,http://localhost:5173
     depends_on:
       db:
@@ -31,6 +34,8 @@ services:
 
   frontend:
     build: ./frontend
+    environment:
+      BACKEND_HOSTPORT: backend:4000
     depends_on:
       - backend
     ports:

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { get } from '../api';
 import { useAuth } from '../auth';
-import { Alert, Badge, PageTitle, fmtFechaHora, hoyLima, sumarDias, useLoad } from '../ui';
+import { Alert, Badge, PageTitle, fmtFechaHora, hoyLima, useLoad } from '../ui';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -24,11 +24,10 @@ export default function Dashboard() {
   const acciones: Record<string, [string, string][]> = {
     RECEPCIONISTA: [['/pacientes', '+ Registrar paciente'], ['/agenda', '+ Programar cita']],
     ADMIN: [['/reportes', 'Ver reportes'], ['/usuarios', 'Gestionar usuarios']],
-    MEDICO: [['/mi-agenda', 'Ver mi agenda'], ['/consulta', 'Registrar consulta']],
+    MEDICO: [['/mi-agenda', 'Ver mi agenda'], ['/consulta', 'Registrar consulta'], ['/pacientes', 'Mis pacientes']],
     CAJERO: [['/pagos', 'Registrar pagos']],
     PACIENTE: [['/agenda', 'Solicitar o ver mis citas']],
   };
-  void sumarDias;
 
   return (
     <>

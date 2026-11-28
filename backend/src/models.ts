@@ -1,7 +1,11 @@
 import { Sequelize, DataTypes, Op } from 'sequelize';
 import { config } from './config';
 
-export const sequelize = new Sequelize(config.databaseUrl, { logging: false });
+// DB_SSL=true para bases gestionadas que exigen conexión cifrada (Neon, Supabase, etc.)
+export const sequelize = new Sequelize(config.databaseUrl, {
+  logging: false,
+  dialectOptions: process.env.DB_SSL === 'true' ? { ssl: { require: true, rejectUnauthorized: false } } : {},
+});
 
 export const ROLES = ['ADMIN', 'RECEPCIONISTA', 'MEDICO', 'CAJERO', 'PACIENTE'] as const;
 export type Rol = (typeof ROLES)[number];
@@ -97,6 +101,7 @@ const restrict = { onDelete: 'RESTRICT', onUpdate: 'CASCADE' } as const;
 
 Usuario.hasOne(Medico, { foreignKey: { name: 'idUsuario', allowNull: false }, as: 'medico', ...restrict });
 Medico.belongsTo(Usuario, { foreignKey: 'idUsuario', as: 'usuario' });
+// Acceso opcional del paciente: cuenta de usuario (usuario = DNI) vinculada a su registro.
 Usuario.hasOne(Paciente, { foreignKey: { name: 'idUsuario', allowNull: true }, as: 'paciente', onDelete: 'SET NULL' });
 Paciente.belongsTo(Usuario, { foreignKey: 'idUsuario', as: 'usuario' });
 

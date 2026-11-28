@@ -5,6 +5,7 @@ import {
 } from '../models';
 import { auth, requireRol } from '../middleware';
 import { HttpError, audit, wrap } from '../utils';
+import { pacienteAsignado } from './pacientes';
 
 export const router = Router();
 router.use(auth);
@@ -77,6 +78,7 @@ const historiaInclude = (idHistoria: number) => ({
 router.get('/historias/paciente/:idPaciente', requireRol('MEDICO'), wrap(async (req, res) => {
   const paciente = await Paciente.findByPk(req.params.idPaciente);
   if (!paciente) throw new HttpError(404, 'Paciente no encontrado');
+  if (!(await pacienteAsignado(req.user!.idMedico, paciente.id))) throw new HttpError(403, 'El paciente no está asignado a usted');
   const historia = await HistoriaClinica.findOne({ where: { idPaciente: paciente.id } });
   if (!historia) throw new HttpError(404, 'Historia clínica no encontrada');
   const consultas = await Consulta.findAll(historiaInclude(historia.id));
@@ -86,6 +88,7 @@ router.get('/historias/paciente/:idPaciente', requireRol('MEDICO'), wrap(async (
 
 router.put('/historias/paciente/:idPaciente/antecedentes', requireRol('MEDICO'), wrap(async (req, res) => {
   const { antecedentes } = z.object({ antecedentes: z.string().max(5000) }).parse(req.body);
+  if (!(await pacienteAsignado(req.user!.idMedico, req.params.idPaciente))) throw new HttpError(403, 'El paciente no está asignado a usted');
   const historia = await HistoriaClinica.findOne({ where: { idPaciente: req.params.idPaciente } });
   if (!historia) throw new HttpError(404, 'Historia clínica no encontrada');
   await historia.update({ antecedentes });

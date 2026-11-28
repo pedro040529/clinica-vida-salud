@@ -8,6 +8,14 @@ const mk = (username: string, nombre: string, rol: string, password: string) =>
 export async function seed() {
   if ((await Usuario.count()) > 0) return false;
 
+  // Producción (SEED_DEMO=false): sin datos ni contraseñas de demostración; solo el administrador inicial.
+  if (process.env.SEED_DEMO === 'false') {
+    const password = process.env.ADMIN_PASSWORD;
+    if (!password || password.length < 8) throw new Error('ADMIN_PASSWORD (mínimo 8 caracteres) es obligatorio cuando SEED_DEMO=false');
+    await mk(process.env.ADMIN_USERNAME || 'admin', 'Administrador General', 'ADMIN', password);
+    return true;
+  }
+
   await mk('admin', 'Administrador General', 'ADMIN', 'Admin123!');
   await mk('recepcion', 'Ana García', 'RECEPCIONISTA', 'Recep123!');
   await mk('cajero', 'Luis Campos', 'CAJERO', 'Cajero123!');
@@ -34,9 +42,9 @@ export async function seed() {
     await HistoriaClinica.create({ idPaciente: p.id, numeroHistoria: `HC-${String(p.id).padStart(4, '0')}` });
     creados.push(p);
   }
-  // Acceso de portal para la primera paciente (usuario = DNI)
-  const portal = await mk('70123456', 'Marta Quispe Huamán', 'PACIENTE', 'Paciente123!');
-  await creados[0].update({ idUsuario: portal.id });
+  // Acceso de paciente para la primera paciente (usuario = DNI)
+  const acceso = await mk('70123456', 'Marta Quispe Huamán', 'PACIENTE', 'Paciente123!');
+  await creados[0].update({ idUsuario: acceso.id });
 
   // Citas de ejemplo: mañana a las 09:00 y 10:00 (hora de Lima)
   const manana = new Date(Date.now() - 5 * 3600e3 + 24 * 3600e3).toISOString().slice(0, 10);

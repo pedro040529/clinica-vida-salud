@@ -20,7 +20,7 @@ interface Item { to: string; label: string; roles: Rol[]; el: ReactNode }
 // Menú según permisos (RBAC): lo que no corresponde al rol no se muestra ni se puede abrir.
 const ITEMS: Item[] = [
   { to: '/', label: 'Inicio', roles: ['ADMIN', 'RECEPCIONISTA', 'MEDICO', 'CAJERO', 'PACIENTE'], el: <Dashboard /> },
-  { to: '/pacientes', label: 'Pacientes', roles: ['ADMIN', 'RECEPCIONISTA'], el: <Pacientes /> },
+  { to: '/pacientes', label: 'Pacientes', roles: ['ADMIN', 'RECEPCIONISTA', 'MEDICO'], el: <Pacientes /> },
   { to: '/agenda', label: 'Agenda y citas', roles: ['ADMIN', 'RECEPCIONISTA', 'PACIENTE'], el: <Agenda /> },
   { to: '/mi-agenda', label: 'Mi agenda', roles: ['MEDICO'], el: <MiAgenda /> },
   { to: '/consulta', label: 'Consulta', roles: ['MEDICO'], el: <Consulta /> },

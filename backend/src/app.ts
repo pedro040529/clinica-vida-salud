@@ -12,6 +12,7 @@ import { router as pagosRouter } from './routes/pagos';
 import { router as adminRouter } from './routes/admin';
 
 export const app = express();
+app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors({ origin: config.corsOrigin }));
 app.use(express.json({ limit: '1mb' }));

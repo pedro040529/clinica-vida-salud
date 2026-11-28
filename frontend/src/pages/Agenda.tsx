@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { get, patch, post } from '../api';
 import { useAuth } from '../auth';
 import { Alert, Badge, Field, Modal, PageTitle, fmtFechaHora, hoyLima, sumarDias, useLoad } from '../ui';
 import SlotPicker from './SlotPicker';
 
 export default function Agenda() {
+  const [params] = useSearchParams();
   const { user } = useAuth();
   const esPaciente = user!.rol === 'PACIENTE';
   const medicos = useLoad(() => get('/medicos'));
@@ -12,7 +14,7 @@ export default function Agenda() {
   const [fecha, setFecha] = useState(sumarDias(hoyLima(), 1));
   const [slot, setSlot] = useState('');
   const [motivo, setMotivo] = useState('');
-  const [dni, setDni] = useState('');
+  const [dni, setDni] = useState(params.get('dni') ?? '');
   const [paciente, setPaciente] = useState<any | null | undefined>(undefined);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [reprog, setReprog] = useState<any | null>(null);
@@ -62,9 +64,9 @@ export default function Agenda() {
           <h2 className="font-semibold">Programar cita</h2>
           {!esPaciente && (
             <>
-              <Field label="DNI del paciente"><input className="input" maxLength={8} inputMode="numeric" value={dni} onChange={(e) => setDni(e.target.value)} placeholder="8 dígitos" /></Field>
-              {paciente && <p className="rounded bg-emerald-50 px-2 py-1 text-sm text-emerald-800">{paciente.nombre} {paciente.apellido} · {paciente.historia?.numeroHistoria}</p>}
-              {paciente === null && <p className="rounded bg-red-50 px-2 py-1 text-sm text-red-700">Paciente no registrado. Regístrelo primero en Pacientes.</p>}
+          <Field label="DNI del paciente"><input className="input" maxLength={8} inputMode="numeric" value={dni} onChange={(e) => setDni(e.target.value)} placeholder="8 dígitos" /></Field>
+          {paciente && <p className="rounded bg-emerald-50 px-2 py-1 text-sm text-emerald-800">{paciente.nombre} {paciente.apellido} · {paciente.historia?.numeroHistoria}</p>}
+          {paciente === null && <p className="rounded bg-red-50 px-2 py-1 text-sm text-red-700">Paciente no registrado. Regístrelo primero en Pacientes.</p>}
             </>
           )}
           <p className="text-sm text-slate-600">Horario: <b>{slot ? fmtFechaHora(slot) : 'elija un bloque libre'}</b></p>

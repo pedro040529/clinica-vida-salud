@@ -4,7 +4,7 @@ import { get, post, setOnUnauthorized, tokens, User } from './api';
 interface Ctx {
   user: User | null;
   loading: boolean;
-  login: (username: string, password: string) => Promise<void>;
+  login: (username: string, password: string, acceso?: 'PERSONAL' | 'PACIENTE') => Promise<void>;
   logout: () => void;
 }
 const AuthCtx = createContext<Ctx>(null as any);
@@ -22,8 +22,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     get('/auth/me').then((d) => setUser(d.user)).catch(() => tokens.clear()).finally(() => setLoading(false));
   }, []);
 
-  const login = async (username: string, password: string) => {
+  const login = async (username: string, password: string, acceso?: 'PERSONAL' | 'PACIENTE') => {
     const d = await post('/auth/login', { username, password });
+    // Separación de accesos: el rol debe corresponder al módulo elegido en el login.
+    if (acceso === 'PACIENTE' && d.user.rol !== 'PACIENTE') throw new Error('Este acceso es solo para pacientes. Use el acceso de Personal.');
+    if (acceso === 'PERSONAL' && d.user.rol === 'PACIENTE') throw new Error('Este acceso es solo para personal. Use el acceso de Paciente.');
     tokens.set(d.accessToken, d.refreshToken);
     setUser(d.user);
   };

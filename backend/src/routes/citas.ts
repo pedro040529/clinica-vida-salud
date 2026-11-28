@@ -32,7 +32,7 @@ async function validarHorario(idMedico: number, fechaHora: Date, ignorarCita?: n
   if (cruce) throw new HttpError(409, 'El médico ya tiene una cita activa en ese horario');
 }
 
-async function cargarCitaAutorizada(req: any) {
+async function cargarCita(req: any) {
   const cita = await Cita.findByPk(req.params.id);
   if (!cita) throw new HttpError(404, 'Cita no encontrada');
   if (req.user.rol === 'PACIENTE' && cita.idPaciente !== req.user.idPaciente) throw new HttpError(403, 'No puede operar citas de otro paciente');
@@ -49,7 +49,7 @@ router.get('/', wrap(async (req, res) => {
   if (estado) where.estado = estado;
   if (idMedico) where.idMedico = Number(idMedico);
   if (idPaciente) where.idPaciente = Number(idPaciente);
-  // Alcance por rol: el médico ve su agenda y el paciente sus citas.
+  // Alcance por rol: el médico solo ve su propia agenda, el paciente sus citas; el cajero no gestiona citas.
   if (req.user!.rol === 'MEDICO') where.idMedico = req.user!.idMedico;
   if (req.user!.rol === 'PACIENTE') where.idPaciente = req.user!.idPaciente;
   if (req.user!.rol === 'CAJERO') throw new HttpError(403, 'No tiene permisos para esta operación');
@@ -80,7 +80,7 @@ router.post('/', requireRol('ADMIN', 'RECEPCIONISTA', 'PACIENTE'), wrap(async (r
 
 router.patch('/:id/reprogramar', requireRol('ADMIN', 'RECEPCIONISTA', 'PACIENTE'), wrap(async (req, res) => {
   const { fechaHora } = z.object({ fechaHora: z.string().datetime({ offset: true }) }).parse(req.body);
-  const cita = await cargarCitaAutorizada(req);
+  const cita = await cargarCita(req);
   if (!['PROGRAMADA', 'CONFIRMADA'].includes(cita.estado)) throw new HttpError(409, `No se puede reprogramar una cita ${cita.estado.toLowerCase()}`);
   const nueva = new Date(fechaHora);
   await validarHorario(cita.idMedico, nueva, cita.id);
@@ -90,7 +90,7 @@ router.patch('/:id/reprogramar', requireRol('ADMIN', 'RECEPCIONISTA', 'PACIENTE'
 }));
 
 router.patch('/:id/cancelar', requireRol('ADMIN', 'RECEPCIONISTA', 'PACIENTE'), wrap(async (req, res) => {
-  const cita = await cargarCitaAutorizada(req);
+  const cita = await cargarCita(req);
   if (!['PROGRAMADA', 'CONFIRMADA'].includes(cita.estado)) throw new HttpError(409, `No se puede cancelar una cita ${cita.estado.toLowerCase()}`);
   await cita.update({ estado: 'CANCELADA' });
   await audit(req, 'CANCELAR', 'Cita', cita.id);
@@ -99,7 +99,7 @@ router.patch('/:id/cancelar', requireRol('ADMIN', 'RECEPCIONISTA', 'PACIENTE'), 
 
 // RF-07: confirmar asistencia. RB-03: una cita cancelada no puede avanzar a atendida.
 router.patch('/:id/confirmar', requireRol('ADMIN', 'RECEPCIONISTA'), wrap(async (req, res) => {
-  const cita = await cargarCitaAutorizada(req);
+  const cita = await cargarCita(req);
   if (cita.estado !== 'PROGRAMADA') throw new HttpError(409, `Solo se puede confirmar una cita programada (estado actual: ${cita.estado})`);
   await cita.update({ estado: 'CONFIRMADA' });
   await audit(req, 'CONFIRMAR', 'Cita', cita.id);
