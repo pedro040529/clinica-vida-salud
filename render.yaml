@@ -37,8 +37,6 @@ services:
     dockerContext: ./frontend
     plan: free
     envVars:
-      - key: BACKEND_HOSTPORT
-        fromService:
-          type: web
-          name: vidasalud-api
-          property: hostport
+      # En plan free no hay red privada: se usa la URL pública de la API
+      - key: BACKEND_URL
+        value: https://vidasalud-api.onrender.com
