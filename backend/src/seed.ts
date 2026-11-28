@@ -6,7 +6,14 @@ const mk = (username: string, nombre: string, rol: string, password: string) =>
 
 /** Datos de demostración. Solo se ejecuta si la base está vacía (o con --force). */
 export async function seed() {
-  if ((await Usuario.count()) > 0) return false;
+  const usuarios = await Usuario.count();
+  if (usuarios > 0) {
+    // Base que solo tiene el admin inicial (desplegada con SEED_DEMO=false): con SEED_DEMO=true se cargan los datos demo
+    const soloAdmin = usuarios === 1 && process.env.SEED_DEMO === 'true'
+      && (await Paciente.count()) === 0 && (await Medico.count()) === 0;
+    if (!soloAdmin) return false;
+    await sequelize.query('TRUNCATE usuarios RESTART IDENTITY CASCADE');
+  }
 
   // Producción (SEED_DEMO=false): sin datos ni contraseñas de demostración; solo el administrador inicial.
   if (process.env.SEED_DEMO === 'false') {
