@@ -35,7 +35,7 @@ services:
   frontend:
     build: ./frontend
     environment:
-      BACKEND_HOSTPORT: backend:4000
+      BACKEND_URL: http://backend:4000
     depends_on:
       - backend
     ports:
